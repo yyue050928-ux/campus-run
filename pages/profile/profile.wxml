@@ -1,0 +1,277 @@
+<view class="profile-page">
+  <!-- 顶部用户信息卡片 -->
+  <view class="profile-hero">
+    <view class="user-row" bindtap="onOpenLoginModal">
+      <image class="user-avatar" src="{{user.avatar}}" mode="aspectFill" />
+      <view class="user-info flex-1">
+        <view class="user-name-row">
+          <text class="user-name">{{user.nickname || '点击微信登录'}}</text>
+          <text class="edit-tag">{{user.is_profile_set ? '编辑资料' : '微信授权登录'}}</text>
+        </view>
+        <view class="user-badges">
+          <view class="rating-pill">★ {{user.rating_avg || '5.0'}} 分（{{user.rating_count || 0}} 评）</view>
+          <view class="credit-pill" catchtap="onOpenCreditModal">{{creditMeta.label}} · {{user.credit_score || 100}}分</view>
+          <view wx:if="{{user.is_verified}}" class="verified-hero-pill" catchtap="onOpenVerifyModal">
+            <image class="vh-ic" src="/assets/icons/verify-white.png" mode="aspectFit" />
+            <text>东大已认证 · {{user.college}}</text>
+          </view>
+          <view wx:else class="unverified-hero-pill" catchtap="onOpenVerifyModal">未认证 · 去认证+3信用分 ›</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 冲优秀亮点：双角色切换视图 -->
+    <view class="role-toggle-bar">
+      <view class="rt-tab {{roleMode === 'publisher' ? 'rt-active' : ''}}" data-mode="publisher" bindtap="onSwitchRole">
+        📤 我是发单同学
+      </view>
+      <view class="rt-tab {{roleMode === 'runner' ? 'rt-active' : ''}}" data-mode="runner" bindtap="onSwitchRole">
+        🛵 我是校园跑腿员
+      </view>
+    </view>
+  </view>
+
+  <view class="profile-body">
+    <!-- 差异化角色数据看板 -->
+    <view wx:if="{{roleMode === 'publisher'}}" class="card role-board">
+      <view class="board-head">
+        <view class="board-title">发单同学工作台</view>
+        <view class="board-cta" bindtap="onGoPublish">+ 立即发单</view>
+      </view>
+      <view class="metrics-grid">
+        <view class="metric-item" data-tab="published" bindtap="onGoMyTasks">
+          <view class="m-val">{{user.publish_count || 0}}</view>
+          <view class="m-label">累计发布</view>
+        </view>
+        <view class="metric-item" data-tab="published" bindtap="onGoMyTasks">
+          <view class="m-val accent">{{user.pending_eval_count || 0}}</view>
+          <view class="m-label">待互评</view>
+        </view>
+        <view class="metric-item" bindtap="onOpenEvalModal">
+          <view class="m-val">{{user.rating_avg || '5.0'}}</view>
+          <view class="m-label">我的均分</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="card role-board runner-board">
+      <view class="board-head">
+        <view class="board-title">校园跑腿员工作台</view>
+        <view class="board-cta cta-orange" bindtap="onGoHome">去抢顺路单 ›</view>
+      </view>
+      <view class="metrics-grid metrics-4">
+        <view class="metric-item" data-tab="accepted" bindtap="onGoMyTasks">
+          <view class="m-val">{{user.accept_count || 0}}</view>
+          <view class="m-label">总接单</view>
+        </view>
+        <view class="metric-item" data-tab="accepted" bindtap="onGoMyTasks">
+          <view class="m-val">{{user.finish_count || 0}}</view>
+          <view class="m-label">已完单</view>
+        </view>
+        <view class="metric-item">
+          <view class="m-val accent">¥{{user.earned_reward || 0}}</view>
+          <view class="m-label">悬赏记账</view>
+        </view>
+        <view class="metric-item" bindtap="onOpenCreditModal">
+          <view class="m-val primary">{{user.credit_score || 100}}</view>
+          <view class="m-label">信用分</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 核心功能入口列表（全套 2px 线性圆角东大蓝图标） -->
+    <view class="card menu-card">
+      <view class="menu-item" bindtap="onOpenVerifyModal">
+        <view class="menu-left">
+          <image class="menu-icon-img" src="/assets/icons/verify.png" mode="aspectFit" />
+          <text class="menu-text">东北大学校友身份认证</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-count {{user.is_verified ? 'count-verified' : ''}}">{{user.is_verified ? '已认证 · ' + user.college : '去认证 (+3分)'}}</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="menu-item" data-tab="published" bindtap="onGoMyTasks">
+        <view class="menu-left">
+          <image class="menu-icon-img" src="/assets/icons/send.png" mode="aspectFit" />
+          <text class="menu-text">我发布的任务</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-count">{{user.publish_count || 0}} 单</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="menu-item" data-tab="accepted" bindtap="onGoMyTasks">
+        <view class="menu-left">
+          <image class="menu-icon-img" src="/assets/icons/runner.png" mode="aspectFit" />
+          <text class="menu-text">我接的跑腿单</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-count">{{user.accept_count || 0}} 单</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="menu-item" bindtap="onOpenEvalModal">
+        <view class="menu-left">
+          <image class="menu-icon-img" src="/assets/icons/star.png" mode="aspectFit" />
+          <text class="menu-text">收到的双向评价</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-count">均分 {{user.rating_avg || '5.0'}}</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="menu-item" bindtap="onOpenCreditModal">
+        <view class="menu-left">
+          <image class="menu-icon-img" src="/assets/icons/shield.png" mode="aspectFit" />
+          <text class="menu-text">跑腿员信用分流水</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-count">{{user.credit_score || 100}} 分</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 演示与模式管理卡片 -->
+    <view class="card demo-card">
+      <view class="section-header">
+        <view class="section-title">运行模式与演示工具</view>
+        <text class="mode-tag">{{isCloudMode ? '☁️ 微信云开发' : '💾 本地演示模式'}}</text>
+      </view>
+
+      <block wx:if="{{!isCloudMode && demoAccounts.length}}">
+        <view class="demo-sub">点击下方同学可一键切换当前登录身份，单机完整演示“发单→抢单→送达→确认→互评”双边流程：</view>
+        <view class="acc-grid">
+          <view
+            wx:for="{{demoAccounts}}"
+            wx:key="_openid"
+            class="acc-chip {{user._openid === item._openid ? 'acc-chip-active' : ''}}"
+            data-openid="{{item._openid}}"
+            bindtap="onSwitchDemoAccount"
+          >
+            <image class="acc-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            <text class="acc-name ellipsis">{{item.nickname}}</text>
+          </view>
+        </view>
+      </block>
+
+      <view class="seed-btn" bindtap="onSeedDemoData">🔄 重置 / 初始化校园演示数据</view>
+    </view>
+  </view>
+  <view class="tabbar-spacer"></view>
+
+  <!-- 微信头像昵称登录弹窗（遵循微信最新 chooseAvatar + nickname 规范） -->
+  <view wx:if="{{showLoginModal}}" class="modal-mask" bindtap="onCloseLoginModal">
+    <view class="modal-card" catchtap="">
+      <view class="modal-title">微信登录与个人资料</view>
+      <view class="modal-sub">点击下方选择您的微信头像与昵称，用于校园任务与双向评价展示</view>
+
+      <button class="avatar-picker-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image class="picker-avatar" src="{{tempAvatar}}" mode="aspectFill" />
+        <view class="picker-tip">点击更换微信头像</view>
+      </button>
+
+      <view class="nick-input-box">
+        <text class="nick-label">昵称</text>
+        <input
+          class="nick-input"
+          type="nickname"
+          placeholder="点击自动填入微信昵称"
+          value="{{tempNickname}}"
+          bindinput="onNicknameInput"
+          bindchange="onNicknameInput"
+        />
+      </view>
+
+      <view class="modal-footer">
+        <button class="btn-ghost flex-1" bindtap="onCloseLoginModal">取消</button>
+        <button class="btn-primary flex-1" loading="{{savingProfile}}" bindtap="onSaveProfile">保存并登录</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 信用分流水弹窗 -->
+  <view wx:if="{{showCreditModal}}" class="modal-mask" bindtap="onCloseCreditModal">
+    <view class="modal-sheet" catchtap="">
+      <view class="sheet-head">
+        <text class="sheet-title">🛡️ 信用分明细（当前 {{user.credit_score || 100}} 分）</text>
+        <text class="sheet-close" bindtap="onCloseCreditModal">关闭</text>
+      </view>
+      <view class="credit-rule-tip">规则：初始100分 · 完单+1 · 好评+2 · 差评-5 · 进行中违约取消-10</view>
+      <scroll-view class="sheet-scroll" scroll-y>
+        <view wx:if="{{creditLogs.length === 0}}" class="sheet-empty">暂无信用分变动流水</view>
+        <view wx:for="{{creditLogs}}" wx:key="_id" class="log-item">
+          <view class="flex-1">
+            <view class="log-reason">{{item.reason}}</view>
+            <view class="log-time">{{item.timeText}} · 变动后 {{item.balance_after}} 分</view>
+          </view>
+          <view class="log-delta {{item.change >= 0 ? 'delta-pos' : 'delta-neg'}}">
+            {{item.change >= 0 ? '+' + item.change : item.change}}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 收到的评价弹窗 -->
+  <view wx:if="{{showEvalModal}}" class="modal-mask" bindtap="onCloseEvalModal">
+    <view class="modal-sheet" catchtap="">
+      <view class="sheet-head">
+        <text class="sheet-title">⭐ 收到的全部评价（均分 {{user.rating_avg || '5.0'}}）</text>
+        <text class="sheet-close" bindtap="onCloseEvalModal">关闭</text>
+      </view>
+      <scroll-view class="sheet-scroll" scroll-y>
+        <view wx:if="{{receivedEvals.length === 0}}" class="sheet-empty">暂未收到评价，完成任务后即可互评</view>
+        <view wx:for="{{receivedEvals}}" wx:key="_id" class="eval-row">
+          <view class="eval-top">
+            <image class="ev-av" src="{{item.from_avatar}}" mode="aspectFill" />
+            <view class="flex-1">
+              <view class="ev-name">{{item.from_nickname}}</view>
+              <view class="ev-task ellipsis">任务：{{item.task_title}}</view>
+            </view>
+            <view class="ev-star">★ {{item.stars}}.0</view>
+          </view>
+          <view class="ev-content">{{item.content}}</view>
+          <view class="ev-time">{{item.timeText}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 东大校友模拟身份认证弹窗 -->
+  <view wx:if="{{showVerifyModal}}" class="modal-mask" bindtap="onCloseVerifyModal">
+    <view class="modal-card" catchtap="">
+      <view class="modal-title">东北大学校友身份认证</view>
+      <view class="modal-sub">模拟身份认证 · 通过后展示「东大认证」徽章并奖励 +3 信用分</view>
+
+      <picker mode="selector" range="{{colleges}}" value="{{collegeIndex}}" bindchange="onPickCollege">
+        <view class="nick-input-box">
+          <text class="nick-label">所属学院</text>
+          <view class="nick-input picker-val">{{colleges[collegeIndex]}} ▾</view>
+        </view>
+      </picker>
+
+      <view class="nick-input-box">
+        <text class="nick-label">学号尾号</text>
+        <input
+          class="nick-input"
+          type="number"
+          maxlength="4"
+          placeholder="请输入学号后 4 位数字（仅脱敏展示）"
+          value="{{studentNoTail}}"
+          bindinput="onStudentTailInput"
+        />
+      </view>
+
+      <view class="modal-footer">
+        <button class="btn-ghost flex-1" bindtap="onCloseVerifyModal">取消</button>
+        <button class="btn-primary flex-1" loading="{{verifying}}" bindtap="onSubmitVerify">确认认证</button>
+      </view>
+    </view>
+  </view>
+</view>

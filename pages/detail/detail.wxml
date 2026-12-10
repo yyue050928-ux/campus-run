@@ -1,0 +1,356 @@
+<view class="detail-page">
+  <view wx:if="{{loading}}" class="loading-box">正在加载任务详情...</view>
+
+  <block wx:elif="{{task}}">
+    <!-- 1. 四步状态进度条 -->
+    <status-steps status="{{task.status}}" cancelReason="{{task.cancel_reason}}" />
+
+    <!-- 2. 协商取消提醒卡（进行中收到对方取消申请时高亮提示） -->
+    <view wx:if="{{hasOtherCancelReq}}" class="cancel-req-card">
+      <view class="cancel-req-title">💬 对方发起了协商取消申请</view>
+      <view class="cancel-req-desc">取消说明：{{task.cancel_request.reason}}</view>
+      <view class="cancel-req-actions">
+        <view class="btn-ghost flex-1" data-mode="reject" bindtap="onHandleCancelReq">拒绝并继续</view>
+        <view class="btn-primary flex-1" data-mode="agree" bindtap="onHandleCancelReq">同意取消(0扣分)</view>
+      </view>
+    </view>
+
+    <view wx:if="{{hasMyCancelReq}}" class="cancel-waiting-bar">
+      ⏳ 您已发起协商取消申请（{{task.cancel_request.reason}}），正等待对方确认...
+    </view>
+
+    <!-- 3. 任务主体信息卡 -->
+    <view class="card">
+      <view class="top-meta">
+        <view class="badges">
+          <view class="type-pill" style="background: {{typeMeta.bg}}; color: {{typeMeta.color}};">
+            <image class="type-ic-img" src="{{typeMeta.iconPath}}" mode="aspectFit" />
+            <text>{{typeMeta.label}}</text>
+          </view>
+          <view class="status-pill {{statusMeta.className}}">{{statusMeta.label}}</view>
+        </view>
+        <view class="reward-display">
+          <text class="r-unit">¥</text>
+          <text class="r-val">{{rewardText}}</text>
+        </view>
+      </view>
+
+      <view class="task-title">{{task.title}}</view>
+      <view class="task-desc">{{task.desc || '发单同学暂无补充说明'}}</view>
+
+      <!-- 状态文案提示 -->
+      <view class="status-tip-bar">
+        <text>{{statusMeta.desc}}</text>
+        <text wx:if="{{task.status === 'pending' || task.status === 'doing'}}" class="cd-chip {{isUrgent ? 'cd-urgent' : ''}}">{{countdownText}}</text>
+      </view>
+
+      <!-- 附图展示 -->
+      <view wx:if="{{task.images && task.images.length}}" class="img-list">
+        <image
+          wx:for="{{task.images}}"
+          wx:key="*this"
+          class="task-img"
+          src="{{item}}"
+          mode="aspectFill"
+          data-url="{{item}}"
+          data-type="task"
+          bindtap="onPreviewImages"
+        />
+      </view>
+    </view>
+
+    <!-- 4. 取送路线 + 私密取件码盾牌 -->
+    <view class="card">
+      <view class="section-header">
+        <view class="section-title">取送路线与时间</view>
+        <view wx:if="{{task.pickup_location}}" class="map-link" bindtap="onOpenLocation">📍 地图导航</view>
+      </view>
+
+      <view class="route-panel">
+        <view class="route-node">
+          <view class="node-tag node-pick">取</view>
+          <view class="node-info">
+            <view class="node-label">取件 / 办理地点</view>
+            <view class="node-addr">{{task.pickup_addr}}</view>
+          </view>
+        </view>
+        <view class="route-connector"></view>
+        <view class="route-node">
+          <view class="node-tag node-send">送</view>
+          <view class="node-info">
+            <view class="node-label">送达地点</view>
+            <view class="node-addr">{{task.delivery_addr}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 取件码隐私保护区 -->
+      <view wx:if="{{task.has_secret_code}}" class="secret-panel">
+        <view class="secret-left">
+          <view class="secret-title-row">
+            <image class="inline-lock-ic" src="/assets/icons/lock.png" mode="aspectFit" />
+            <text class="secret-title">私密取件码 / 备注</text>
+          </view>
+          <view wx:if="{{isPublisher || isRunner}}" class="secret-val">{{task.secret_code}}</view>
+          <view wx:else class="secret-locked">已加密隐藏，成功接单后仅跑腿员可见</view>
+        </view>
+        <view wx:if="{{isPublisher || isRunner}}" class="copy-btn" bindtap="onCopySecret">复制</view>
+      </view>
+
+      <!-- 时间流水 -->
+      <view class="timeline-list">
+        <view wx:for="{{timeLines}}" wx:key="label" class="timeline-row">
+          <text class="tl-label">{{item.label}}</text>
+          <text class="tl-val">{{item.value}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 5. 送达凭证图（如有） -->
+    <view wx:if="{{task.proof_image}}" class="card">
+      <view class="section-header">
+        <view class="section-title">送达凭证照片</view>
+      </view>
+      <image
+        class="proof-img"
+        src="{{task.proof_image}}"
+        mode="aspectFill"
+        data-url="{{task.proof_image}}"
+        data-type="proof"
+        bindtap="onPreviewImages"
+      />
+    </view>
+
+    <!-- 6. 参与同学信息卡（发单方 & 跑腿员） -->
+    <view class="card">
+      <view class="section-header">
+        <view class="section-title">任务双方</view>
+      </view>
+
+      <view class="person-row">
+        <image class="p-avatar" src="{{task.publisher_info.avatar}}" mode="aspectFill" />
+        <view class="p-info flex-1">
+          <view class="p-name-row">
+            <text class="p-name">{{task.publisher_info.nickname}}</text>
+            <text class="p-role-tag role-pub">发单同学</text>
+            <view wx:if="{{task.publisher_info.is_verified}}" class="p-verified">
+              <image class="pv-ic" src="/assets/icons/verify.png" mode="aspectFit" />
+              <text>东大认证</text>
+            </view>
+            <text wx:if="{{isPublisher}}" class="me-badge">我</text>
+          </view>
+          <view class="p-stats">
+            <text class="p-star">★ {{task.publisher_info.rating_avg || '5.0'}}（{{task.publisher_info.rating_count || 0}}评）</text>
+            <text class="p-credit" style="background: {{pubCredit.bg}}; color: {{pubCredit.color}};">信用{{task.publisher_info.credit_score || 100}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{task.runner_info}}" class="person-row person-divider">
+        <image class="p-avatar" src="{{task.runner_info.avatar}}" mode="aspectFill" />
+        <view class="p-info flex-1">
+          <view class="p-name-row">
+            <text class="p-name">{{task.runner_info.nickname}}</text>
+            <text class="p-role-tag role-run">校园跑腿员</text>
+            <view wx:if="{{task.runner_info.is_verified}}" class="p-verified">
+              <image class="pv-ic" src="/assets/icons/verify.png" mode="aspectFit" />
+              <text>东大认证</text>
+            </view>
+            <text wx:if="{{isRunner}}" class="me-badge">我</text>
+          </view>
+          <view class="p-stats">
+            <text class="p-star">★ {{task.runner_info.rating_avg || '5.0'}}（{{task.runner_info.rating_count || 0}}评）</text>
+            <text class="p-credit" style="background: {{runCredit.bg}}; color: {{runCredit.color}};">信用{{task.runner_info.credit_score || 100}}</text>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="waiting-runner">暂无跑腿员接单，欢迎顺路同学抢单</view>
+    </view>
+
+    <!-- 6.5 任务内轻量沟通留言板（仅发单方与跑腿员双方可见，保护微信号隐私） -->
+    <view wx:if="{{(isPublisher || isRunner) && (task.status === 'doing' || task.status === 'delivered' || messages.length > 0)}}" class="card chat-card">
+      <view class="section-header">
+        <view class="section-title">双方站内沟通</view>
+        <text class="section-sub">无需加微信 · 仅双方可见</text>
+      </view>
+
+      <view wx:if="{{messages.length === 0}}" class="chat-empty">
+        暂无留言，点击下方快捷短语即可一键同步进度
+      </view>
+      <view wx:else class="chat-list">
+        <view wx:for="{{messages}}" wx:key="_id" class="chat-row {{item.is_mine ? 'chat-mine' : 'chat-other'}}">
+          <view class="chat-meta">{{item.from_nickname}} · {{item.roleLabel}} · {{item.timeText}}</view>
+          <view class="chat-bubble {{item.is_mine ? 'bubble-mine' : 'bubble-other'}}">{{item.content}}</view>
+        </view>
+      </view>
+
+      <!-- 进行中 / 待确认时开放发送与快捷短语 -->
+      <block wx:if="{{task.status === 'doing' || task.status === 'delivered'}}">
+        <scroll-view class="quick-chat-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+          <view class="quick-chat-list">
+            <view
+              wx:for="{{quickChatOptions}}"
+              wx:key="*this"
+              class="quick-chat-chip"
+              data-text="{{item}}"
+              bindtap="onSendQuickChat"
+            >{{item}}</view>
+          </view>
+        </scroll-view>
+        <view class="chat-input-bar">
+          <input
+            class="chat-input"
+            maxlength="120"
+            placeholder="发一条站内留言同步取送进度..."
+            value="{{chatInput}}"
+            confirm-type="send"
+            bindinput="onChatInput"
+            bindconfirm="onSendChat"
+          />
+          <view class="chat-send-btn" bindtap="onSendChat">发送</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 7. 双向评价记录（已完成时展示） -->
+    <view wx:if="{{evaluations.length > 0}}" class="card">
+      <view class="section-header">
+        <view class="section-title">双向互评记录</view>
+        <text class="section-sub">共 {{evaluations.length}} 条</text>
+      </view>
+      <view wx:for="{{evaluations}}" wx:key="_id" class="eval-item">
+        <view class="eval-head">
+          <image class="eval-avatar" src="{{item.from_avatar}}" mode="aspectFill" />
+          <view class="flex-1">
+            <view class="eval-name">{{item.from_nickname}} <text class="eval-role">{{item.roleLabel}}</text></view>
+            <view class="eval-time">{{item.timeText}}</view>
+          </view>
+          <view class="eval-stars">
+            <text wx:for="{{[1,2,3,4,5]}}" wx:for-item="s" wx:key="*this" class="{{s <= item.stars ? 'star-on' : 'star-off'}}">★</text>
+          </view>
+        </view>
+        <view wx:if="{{item.tags && item.tags.length}}" class="eval-tags">
+          <text wx:for="{{item.tags}}" wx:for-item="tg" wx:key="*this" class="eval-tag">{{tg}}</text>
+        </view>
+        <view class="eval-content">{{item.content}}</view>
+      </view>
+    </view>
+
+    <!-- 本地演示便捷视角切换条（方便单机测试/录屏演示发单方与跑腿员双边闭环） -->
+    <view wx:if="{{!isCloudMode}}" class="demo-switch-card">
+      <view class="demo-tip">🎬 演示模式快捷切换视角（便于单人体验双边全流程）</view>
+      <view class="demo-btns">
+        <view
+          class="demo-btn {{isPublisher ? 'demo-btn-active' : ''}}"
+          data-openid="{{task.publisher_openid}}"
+          bindtap="onDemoSwitchIdentity"
+        >切为发单方</view>
+        <view
+          wx:if="{{task.runner_openid}}"
+          class="demo-btn {{isRunner ? 'demo-btn-active' : ''}}"
+          data-openid="{{task.runner_openid}}"
+          bindtap="onDemoSwitchIdentity"
+        >切为接单跑腿员</view>
+        <view
+          wx:elif="{{isPublisher}}"
+          class="demo-btn"
+          data-openid="openid_runner_lin"
+          bindtap="onDemoSwitchIdentity"
+        >切为路人跑腿员(小林)</view>
+      </view>
+    </view>
+
+    <!-- 底部占位防遮挡 -->
+    <view style="height: 150rpx;"></view>
+
+    <!-- 8. 底部固定操作栏（严格按 身份 × 状态 矩阵渲染） -->
+    <view class="bottom-bar safe-bottom">
+      <!-- 状态：待接单 pending -->
+      <block wx:if="{{task.status === 'pending'}}">
+        <block wx:if="{{isPublisher}}">
+          <button class="btn-danger-soft action-sub" bindtap="onCancelPending">取消任务</button>
+          <button class="btn-primary action-main" open-type="share">转发同学帮拿</button>
+        </block>
+        <block wx:else>
+          <button class="btn-accent action-full" bindtap="onAcceptTask">立即抢单 · 悬赏 ¥{{rewardText}}</button>
+        </block>
+      </block>
+
+      <!-- 状态：进行中 doing -->
+      <block wx:elif="{{task.status === 'doing'}}">
+        <block wx:if="{{isRunner}}">
+          <button class="btn-ghost action-sub" bindtap="onOpenDoingCancel">申请取消</button>
+          <button class="btn-primary action-main" bindtap="onDeliverTask">确认已送达</button>
+        </block>
+        <block wx:elif="{{isPublisher}}">
+          <button class="btn-ghost action-sub" bindtap="onOpenDoingCancel">申请取消</button>
+          <button class="btn-primary btn-disabled action-main" disabled>跑腿员火速办理中</button>
+        </block>
+        <block wx:else>
+          <button class="btn-ghost btn-disabled action-full" disabled>任务已被其他同学接单</button>
+        </block>
+      </block>
+
+      <!-- 状态：待确认 delivered -->
+      <block wx:elif="{{task.status === 'delivered'}}">
+        <block wx:if="{{isPublisher}}">
+          <button class="btn-primary action-full" bindtap="onConfirmFinish">确认收货并完成任务</button>
+        </block>
+        <block wx:elif="{{isRunner}}">
+          <button class="btn-ghost btn-disabled action-full" disabled>已送达，等待发单同学确认</button>
+        </block>
+        <block wx:else>
+          <button class="btn-ghost btn-disabled action-full" disabled>任务已送达，等待确认</button>
+        </block>
+      </block>
+
+      <!-- 状态：已完成 done -->
+      <block wx:elif="{{task.status === 'done'}}">
+        <block wx:if="{{isPublisher && !myEvaluated}}">
+          <button class="btn-outline action-sub" bindtap="onGoPublish">再发一单</button>
+          <button class="btn-accent action-main" bindtap="onGoEvaluate">立即双向互评</button>
+        </block>
+        <block wx:elif="{{isPublisher && myEvaluated}}">
+          <button class="btn-outline action-sub" bindtap="onGoEvaluate">查看评价</button>
+          <button class="btn-primary action-main" bindtap="onGoPublish">再发同款任务</button>
+        </block>
+        <block wx:elif="{{isRunner && !myEvaluated}}">
+          <button class="btn-accent action-full" bindtap="onGoEvaluate">立即双向互评（赢信用分）</button>
+        </block>
+        <block wx:elif="{{isRunner && myEvaluated}}">
+          <button class="btn-outline action-full" bindtap="onGoEvaluate">查看我的评价</button>
+        </block>
+        <block wx:else>
+          <button class="btn-ghost action-full" bindtap="onGoHome">任务已完成 · 返回任务池</button>
+        </block>
+      </block>
+
+      <!-- 状态：已取消 cancelled -->
+      <block wx:else>
+        <button wx:if="{{isPublisher}}" class="btn-primary action-full" bindtap="onGoPublish">一键再发同款任务</button>
+        <button wx:else class="btn-ghost action-full" bindtap="onGoHome">返回任务池</button>
+      </block>
+    </view>
+  </block>
+
+  <!-- 进行中取消规则弹窗（协商取消 vs 违约扣分） -->
+  <view wx:if="{{showCancelModal}}" class="modal-mask" bindtap="onCloseCancelModal">
+    <view class="modal-box" catchtap="">
+      <view class="modal-title">进行中任务取消规则</view>
+      <view class="modal-desc">
+        为保障双方权益，进行中任务不可单方无责取消。您可以优先向对方发起「协商取消」（对方同意后 0 扣分）；如确需单方强行取消将扣除 10 信用分。
+      </view>
+      <input
+        class="modal-input"
+        placeholder="填写取消原因（如：临时改地点 / 商家已售罄）"
+        value="{{cancelReasonInput}}"
+        bindinput="onCancelReasonInput"
+      />
+      <view class="modal-btns">
+        <button class="btn-primary modal-btn" bindtap="onRequestMutualCancel">发起协商取消（推荐·0扣分）</button>
+        <button class="btn-danger-soft modal-btn" bindtap="onBreachCancel">单方强制违约取消（扣10信用分）</button>
+        <view class="modal-close" bindtap="onCloseCancelModal">暂不取消</view>
+      </view>
+    </view>
+  </view>
+</view>

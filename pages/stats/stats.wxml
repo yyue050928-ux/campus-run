@@ -1,0 +1,115 @@
+<view class="stats-page">
+  <!-- 顶部校园数据概览卡 -->
+  <view class="stats-hero">
+    <view class="hero-head-row">
+      <view class="hero-caption-row">
+        <image class="hero-ic" src="/assets/icons/chart-white.png" mode="aspectFit" />
+        <text class="hero-caption">校园实时运力与热点洞察</text>
+      </view>
+      <view class="hero-campus-btn" bindtap="onSwitchCampusInStats">
+        <image class="hero-pin-ic" src="/assets/icons/pin-white.png" mode="aspectFit" />
+        <text>{{campusName}} ▾</text>
+      </view>
+    </view>
+    <view class="kpi-grid">
+      <view class="kpi-item">
+        <view class="kpi-num">{{summary.totalTasks}}</view>
+        <view class="kpi-label">累计任务</view>
+      </view>
+      <view class="kpi-item">
+        <view class="kpi-num">{{summary.doneCount}}</view>
+        <view class="kpi-label">已圆满完成</view>
+      </view>
+      <view class="kpi-item">
+        <view class="kpi-num">¥{{summary.avgReward}}</view>
+        <view class="kpi-label">均单悬赏</view>
+      </view>
+      <view class="kpi-item">
+        <view class="kpi-num">{{summary.avgMinutes}}m</view>
+        <view class="kpi-label">平均送达</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-body">
+    <view wx:if="{{loading}}" class="loading-box">正在聚合校园热点数据...</view>
+
+    <block wx:else>
+      <!-- 1. 热门取件点 Top 5 -->
+      <view class="card">
+        <view class="section-header">
+          <view class="section-title">热门取件点 Top 5</view>
+          <text class="section-sub">点击地点直达筛选</text>
+        </view>
+
+        <view wx:if="{{hotSpots.length === 0}}" class="empty-mini">暂无统计数据</view>
+        <view wx:else class="spot-list">
+          <view
+            wx:for="{{hotSpots}}"
+            wx:key="name"
+            class="spot-item"
+            data-name="{{item.name}}"
+            bindtap="onTapHotSpot"
+          >
+            <view class="spot-top">
+              <view class="spot-left">
+                <view class="rank-badge rank-{{item.rank}}">{{item.rank}}</view>
+                <text class="spot-name">{{item.name}}</text>
+              </view>
+              <view class="spot-right">
+                <text class="spot-count">{{item.count}} 单</text>
+                <text class="spot-avg">均¥{{item.avgReward}}</text>
+              </view>
+            </view>
+            <view class="bar-track">
+              <view class="bar-fill" style="width: {{item.percent}}%;"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 2. 任务需求类型分布 -->
+      <view class="card">
+        <view class="section-header">
+          <view class="section-title">校园需求类型分布</view>
+          <text class="section-sub">双边供需结构</text>
+        </view>
+        <view class="dist-list">
+          <view wx:for="{{typeDist}}" wx:key="key" class="dist-item">
+            <view class="dist-head">
+              <text class="dist-label">{{item.icon}} {{item.label}}</text>
+              <text class="dist-val">{{item.count}}单（{{item.percent}}%）</text>
+            </view>
+            <view class="bar-track">
+              <view class="bar-fill-custom" style="width: {{item.percent}}%; background: {{item.color}};"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 3. 校园金牌跑腿员红榜 -->
+      <view class="card">
+        <view class="section-header">
+          <view class="section-title">金牌跑腿员红榜</view>
+          <text class="section-sub">按完单量与评分综合排序</text>
+        </view>
+
+        <view class="runner-list">
+          <view wx:for="{{topRunners}}" wx:key="_openid" class="runner-item">
+            <view class="rank-badge rank-{{item.rank}}">{{item.rank}}</view>
+            <image class="runner-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            <view class="runner-info flex-1">
+              <view class="runner-name">{{item.nickname}}</view>
+              <view class="runner-meta">信用分 {{item.credit_score}} · 均分 ★{{item.rating_avg}}</view>
+            </view>
+            <view class="runner-count">
+              <text class="rc-num">{{item.finish_count}}</text>
+              <text class="rc-unit">单</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+  <view class="tabbar-spacer"></view>
+</view>

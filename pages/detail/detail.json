@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "任务详情",
+  "navigationBarBackgroundColor": "#DCE8FA",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "status-steps": "/components/status-steps/status-steps"
+  }
+}

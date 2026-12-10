@@ -1,0 +1,8 @@
+<view class="empty-box">
+  <view class="empty-icon-wrap">
+    <text class="empty-icon">{{icon}}</text>
+  </view>
+  <view class="empty-title">{{title}}</view>
+  <view class="empty-desc">{{desc}}</view>
+  <view wx:if="{{btnText}}" class="empty-btn" bindtap="onTapBtn">{{btnText}}</view>
+</view>

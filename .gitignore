@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+cloudfunctions/*/node_modules/
+
+# WeChat DevTools personal config
+project.private.config.json
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

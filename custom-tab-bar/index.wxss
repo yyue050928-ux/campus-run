@@ -1,0 +1,85 @@
+/* 半透明磨砂毛玻璃底部导航栏 */
+.tabbar-shell {
+  position: fixed;
+  left: 28rpx;
+  right: 28rpx;
+  bottom: calc(18rpx + env(safe-area-inset-bottom));
+  z-index: 999;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.tabbar-shell-hidden {
+  opacity: 0;
+  transform: translateY(160%);
+  pointer-events: none;
+}
+
+.tabbar-glass {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 116rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  /* 规范：rgba(255,255,255,0.15~0.25) + blur(12px) + 0.5px 白描边 + 轻弥散阴影 */
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 14rpx 36rpx rgba(27, 58, 107, 0.12), inset 0 1rpx 0 rgba(255, 255, 255, 0.55);
+}
+
+.tabbar-item {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.16s ease;
+}
+
+.tabbar-item:active {
+  transform: scale(0.92);
+}
+
+.tabbar-icon {
+  width: 44rpx;
+  height: 44rpx;
+  margin-bottom: 4rpx;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tabbar-item-active .tabbar-icon {
+  transform: translateY(-2rpx) scale(1.06);
+}
+
+.tabbar-text {
+  font-size: 20rpx;
+  font-weight: 500;
+  color: #5E6472;
+  line-height: 1.2;
+  transition: color 0.2s ease;
+}
+
+.tabbar-text-active {
+  color: #1B3A6B;
+  font-weight: 700;
+}
+
+/* 选中项下方极细东大蓝短横线指示器 */
+.tabbar-indicator {
+  width: 0;
+  height: 5rpx;
+  border-radius: 999rpx;
+  background: #1B3A6B;
+  margin-top: 6rpx;
+  opacity: 0;
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.indicator-on {
+  width: 28rpx;
+  opacity: 1;
+}

@@ -1,0 +1,22 @@
+<view class="steps-wrap">
+  <view wx:if="{{status === 'cancelled'}}" class="cancelled-bar">
+    <text class="cancelled-icon">✕</text>
+    <view class="cancelled-info">
+      <view class="cancelled-title">任务已取消</view>
+      <view class="cancelled-reason">{{cancelReason || '该任务已终止流转'}}</view>
+    </view>
+  </view>
+
+  <view wx:else class="steps-row">
+    <block wx:for="{{steps}}" wx:key="key">
+      <view class="step-item">
+        <view class="step-circle {{index <= activeIndex ? 'active' : ''}} {{index === activeIndex ? 'current' : ''}}">
+          <text wx:if="{{index < activeIndex}}">✓</text>
+          <text wx:else>{{index + 1}}</text>
+        </view>
+        <text class="step-label {{index <= activeIndex ? 'label-active' : ''}}">{{item.label}}</text>
+      </view>
+      <view wx:if="{{index < steps.length - 1}}" class="step-line {{index < activeIndex ? 'line-active' : ''}}"></view>
+    </block>
+  </view>
+</view>

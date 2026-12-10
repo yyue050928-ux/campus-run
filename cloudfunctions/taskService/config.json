@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "openapi": [
+      "subscribeMessage.send"
+    ]
+  },
+  "triggers": [
+    {
+      "name": "autoCancelTimeout",
+      "type": "timer",
+      "config": "0 */10 * * * * *"
+    }
+  ]
+}

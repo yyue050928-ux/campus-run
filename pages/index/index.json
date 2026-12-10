@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "task-card": "/components/task-card/task-card",
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

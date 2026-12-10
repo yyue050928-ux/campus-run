@@ -1,0 +1,92 @@
+<view class="eval-page">
+  <view wx:if="{{loading}}" class="loading-box">加载评价信息中...</view>
+
+  <block wx:elif="{{task}}">
+    <!-- 任务摘要 -->
+    <view class="card summary-card">
+      <view class="sum-title ellipsis">{{task.title}}</view>
+      <view class="sum-route">{{task.pickup_addr}} → {{task.delivery_addr}} · 悬赏 ¥{{task.reward}}</view>
+    </view>
+
+    <!-- 尚未评价：交互式打分表单 -->
+    <view wx:if="{{!myEvaluated && task.status === 'done'}}" class="card">
+      <view class="target-header">
+        <image class="target-avatar" src="{{targetUser.avatar}}" mode="aspectFill" />
+        <view>
+          <view class="target-name">评价{{targetRoleText}}：{{targetUser.nickname}}</view>
+          <view class="target-sub">当前均分 ★ {{targetUser.rating_avg || '5.0'}} · 评价后实时更新</view>
+        </view>
+      </view>
+
+      <!-- 五星打分 -->
+      <view class="star-section">
+        <view class="stars-row">
+          <view
+            wx:for="{{[1,2,3,4,5]}}"
+            wx:key="*this"
+            class="star-btn {{item <= stars ? 'star-active' : ''}}"
+            data-star="{{item}}"
+            bindtap="onSelectStar"
+          >★</view>
+        </view>
+        <view class="star-text">{{stars}}.0 分 · {{starLabel}}</view>
+      </view>
+
+      <!-- 快捷印象标签 -->
+      <view class="tags-title">选择印象标签（可多选）</view>
+      <view class="tags-wrap">
+        <view
+          wx:for="{{tagOptions}}"
+          wx:key="label"
+          class="tag-chip {{item.selected ? 'tag-chip-active' : ''}}"
+          data-idx="{{index}}"
+          bindtap="onToggleTag"
+        >{{item.label}}</view>
+      </view>
+
+      <!-- 文字评价 -->
+      <view class="tags-title">写下您的真实感受</view>
+      <textarea
+        class="eval-textarea"
+        maxlength="150"
+        placeholder="分享这次校园互助体验，好评还能帮对方涨信用分哦~"
+        value="{{content}}"
+        bindinput="onInputContent"
+      />
+      <view class="char-hint">{{content.length}}/150</view>
+
+      <button class="btn-primary submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
+        提交评价
+      </button>
+    </view>
+
+    <!-- 已提交评价提示 -->
+    <view wx:elif="{{myEvaluated}}" class="done-banner">
+      ✅ 您已完成本单评价（每单每人限评一次，防止刷分）
+    </view>
+
+    <!-- 双方互评展示区 -->
+    <view wx:if="{{evaluations.length > 0}}" class="card">
+      <view class="section-header">
+        <view class="section-title">本单互评记录</view>
+        <text class="section-sub">{{evaluations.length}} / 2 已评</text>
+      </view>
+      <view wx:for="{{evaluations}}" wx:key="_id" class="record-item">
+        <view class="rec-head">
+          <image class="rec-avatar" src="{{item.from_avatar}}" mode="aspectFill" />
+          <view class="flex-1">
+            <view class="rec-name">{{item.from_nickname}} <text class="rec-role">{{item.roleLabel}}</text></view>
+            <view class="rec-time">{{item.timeText}}</view>
+          </view>
+          <view class="rec-stars">
+            <text wx:for="{{[1,2,3,4,5]}}" wx:for-item="s" wx:key="*this" class="{{s <= item.stars ? 's-on' : 's-off'}}">★</text>
+          </view>
+        </view>
+        <view wx:if="{{item.tags && item.tags.length}}" class="rec-tags">
+          <text wx:for="{{item.tags}}" wx:for-item="tg" wx:key="*this" class="rec-tag">{{tg}}</text>
+        </view>
+        <view class="rec-content">{{item.content}}</view>
+      </view>
+    </view>
+  </block>
+</view>

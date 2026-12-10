@@ -1,0 +1,226 @@
+<view class="publish-page">
+  <!-- 任务类型选择（2px 线性圆角东大蓝图标） -->
+  <view class="card">
+    <view class="section-header">
+      <view class="section-title">选择任务类型</view>
+      <text class="section-sub">让顺路同学一眼看懂</text>
+    </view>
+    <view class="type-grid">
+      <view
+        wx:for="{{publishTypes}}"
+        wx:key="key"
+        class="type-card {{type === item.key ? 'type-card-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onSelectType"
+      >
+        <image class="type-card-img" src="{{type === item.key ? item.activeIconPath : item.iconPath}}" mode="aspectFit" />
+        <text class="type-card-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 任务详情填写 -->
+  <view class="card">
+    <view class="section-header">
+      <view class="section-title">任务内容</view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">任务标题 <text class="req">*</text></view>
+      <input
+        class="form-input"
+        maxlength="32"
+        placeholder="例如：急取南门菜鸟驿站中通小件快递"
+        value="{{title}}"
+        data-field="title"
+        bindinput="onInput"
+      />
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">详细说明（重量、特殊要求等）</view>
+      <textarea
+        class="form-textarea"
+        maxlength="200"
+        placeholder="补充说明物品大小、是否需要带餐具/冰块、到达后放置位置等..."
+        value="{{desc}}"
+        data-field="desc"
+        bindinput="onInput"
+      />
+      <view class="char-count">{{desc.length}}/200</view>
+    </view>
+
+    <view class="form-group secret-box">
+      <view class="form-label">
+        <image class="inline-ic" src="/assets/icons/lock.png" mode="aspectFit" />
+        <text>私密取件码 / 备注（选填）</text>
+        <text class="secret-badge">仅接单跑腿员可见</text>
+      </view>
+      <input
+        class="form-input secret-input"
+        maxlength="40"
+        placeholder="如：38-2-4091 或 取餐号A068（待接单时自动隐藏）"
+        value="{{secret_code}}"
+        data-field="secret_code"
+        bindinput="onInput"
+      />
+    </view>
+  </view>
+
+  <!-- 取送地址（分校区联动 + 常去地标自动置顶） -->
+  <view class="card">
+    <view class="section-header">
+      <view class="section-title">取送地点</view>
+      <view class="campus-switch-pill" bindtap="onSwitchCampusInPublish">
+        <image class="pill-pin-ic" src="/assets/icons/pin.png" mode="aspectFit" />
+        <text>{{campusName}} ▾</text>
+      </view>
+    </view>
+
+    <view class="addr-row">
+      <view class="addr-dot addr-pick">取</view>
+      <input
+        class="addr-input"
+        placeholder="在哪里取件 / 购买 / 排队？"
+        value="{{pickup_addr}}"
+        data-field="pickup_addr"
+        bindinput="onInput"
+      />
+      <view class="spot-btn" data-field="pickup_addr" bindtap="onOpenSpotPicker">常用地标</view>
+      <view class="map-btn" data-field="pickup_addr" bindtap="onChooseMapLocation">
+        <image class="map-ic-img" src="/assets/icons/pin.png" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="addr-divider"></view>
+
+    <view class="addr-row">
+      <view class="addr-dot addr-send">送</view>
+      <input
+        class="addr-input"
+        placeholder="送到哪栋宿舍楼 / 教学楼？"
+        value="{{delivery_addr}}"
+        data-field="delivery_addr"
+        bindinput="onInput"
+      />
+      <view class="spot-btn" data-field="delivery_addr" bindtap="onOpenSpotPicker">常用地标</view>
+      <view class="map-btn" data-field="delivery_addr" bindtap="onChooseMapLocation">
+        <image class="map-ic-img" src="/assets/icons/pin.png" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 悬赏金额（含智能建议悬赏价）与期望时间 -->
+  <view class="card">
+    <view class="section-header">
+      <view class="section-title">悬赏与时效</view>
+    </view>
+
+    <!-- 智能行情参考条（数据驱动定价反哺） -->
+    <view class="suggest-price-bar">
+      <view class="sp-left">
+        <image class="sp-ic" src="/assets/icons/spark.png" mode="aspectFit" />
+        <text class="sp-text">{{campusName}} · {{typeLabel}}近期均价 ¥{{suggestInfo.avgReward}}，建议 ¥{{suggestInfo.minSuggest}}～{{suggestInfo.maxSuggest}} 接单更快</text>
+      </view>
+      <view class="sp-apply" bindtap="onApplySuggestedReward">采用</view>
+    </view>
+
+    <view class="form-label">悬赏金额（元） <text class="req">*</text></view>
+    <view class="preset-row">
+      <view
+        wx:for="{{rewardPresets}}"
+        wx:key="*this"
+        class="preset-chip {{reward == item ? 'preset-active' : ''}}"
+        data-val="{{item}}"
+        bindtap="onSelectRewardPreset"
+      >¥{{item}}</view>
+    </view>
+    <view class="custom-reward-row">
+      <text class="currency">¥</text>
+      <input
+        class="reward-input"
+        type="digit"
+        placeholder="自定义悬赏金额"
+        value="{{reward}}"
+        data-field="reward"
+        bindinput="onInput"
+      />
+      <text class="reward-tip">1 ~ 200元</text>
+    </view>
+
+    <view class="form-label" style="margin-top: 26rpx;">期望完成时间（超时无人接单将自动取消）</view>
+    <view class="preset-row">
+      <view
+        wx:for="{{expectPresets}}"
+        wx:key="minutes"
+        class="preset-chip {{expect_minutes === item.minutes ? 'preset-expect-active' : ''}}"
+        data-minutes="{{item.minutes}}"
+        bindtap="onSelectExpect"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="notice-banner" style="margin-top: 20rpx;">
+      温馨提示：本平台为校园互助演示项目，悬赏金额仅作展示与记账，不涉及真实线上支付，请线下面交结算。
+    </view>
+  </view>
+
+  <!-- 图片上传 -->
+  <view class="card">
+    <view class="section-header">
+      <view class="section-title">补充图片（选填，最多3张）</view>
+      <text class="section-sub">商品参考图 / 位置指引</text>
+    </view>
+    <view class="img-grid">
+      <view wx:for="{{images}}" wx:key="*this" class="img-item">
+        <image class="img-thumb" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="onPreviewImage" />
+        <view class="img-del" data-idx="{{index}}" catchtap="onRemoveImage">✕</view>
+      </view>
+      <view wx:if="{{images.length < 3}}" class="img-add" bindtap="onChooseImages">
+        <text class="img-add-icon">+</text>
+        <text class="img-add-text">上传图片</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提交按钮 + 自定义 TabBar 安全留白 -->
+  <view class="submit-wrap">
+    <button class="btn-primary submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
+      立即发布任务（悬赏 ¥{{reward || 0}}）
+    </button>
+  </view>
+  <view class="tabbar-spacer"></view>
+
+  <!-- 校园高频地标快选弹窗（常去地标自动置顶） -->
+  <view wx:if="{{showSpotPicker}}" class="modal-mask" bindtap="onCloseSpotPicker">
+    <view class="modal-sheet" catchtap="">
+      <view class="sheet-header">
+        <text class="sheet-title">{{campusName}} · 高频地标快选</text>
+        <text class="sheet-close" bindtap="onCloseSpotPicker">关闭</text>
+      </view>
+
+      <block wx:if="{{recentSpotOptions.length > 0}}">
+        <view class="spot-group-label">★ 最近常去（已自动置顶）</view>
+        <view class="spot-tags-grid" style="margin-bottom: 22rpx;">
+          <view
+            wx:for="{{recentSpotOptions}}"
+            wx:key="*this"
+            class="spot-option spot-option-recent"
+            data-spot="{{item}}"
+            bindtap="onPickSpot"
+          >{{item}}</view>
+        </view>
+      </block>
+
+      <view class="spot-group-label">校内热门点位</view>
+      <view class="spot-tags-grid">
+        <view
+          wx:for="{{spotOptions}}"
+          wx:key="*this"
+          class="spot-option"
+          data-spot="{{item}}"
+          bindtap="onPickSpot"
+        >{{item}}</view>
+      </view>
+    </view>
+  </view>
+</view>

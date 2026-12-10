@@ -1,0 +1,293 @@
+/**
+ * 轻跑校园 · 东北大学视觉规范全局设计系统
+ *
+ * 一、色彩系统：
+ *   - 全局打底：顶部浅蓝(#DCE8FA) → 中部柔紫(#E7DFF8) → 底部浅粉白(#F7E6F3 → #FDF7FB)
+ *   - 辅助底纹：提取自现行东大校徽“白山黑水”山形轮廓与水波纹（透明度 6%）
+ *   - 主体锚定色：东大蓝（#1B3A6B ~ #2A5298，参考 C100 M70）
+ *   - 克制点缀色：柔亮粉（#E05297）/ 淡丁香紫（#7C5CBF），面积占比 < 10%
+ *   - 文字体系：正文深灰 #2C2C2C，标题东大蓝 #1B3A6B
+ * 二、质感与动效：
+ *   - 卡片圆角 36rpx (18px)，半透明毛玻璃选项卡 rgba(255,255,255,0.22) + blur(12px) + 0.5px 白描边
+ */
+page {
+  --neu-blue: #1B3A6B;
+  --neu-blue-mid: #234782;
+  --neu-blue-light: #2A5298;
+  --neu-blue-soft: rgba(27, 58, 107, 0.08);
+  --accent-pink: #E05297;
+  --accent-pink-soft: rgba(224, 82, 151, 0.12);
+  --accent-lilac: #7C5CBF;
+  --accent-lilac-soft: rgba(124, 92, 191, 0.12);
+
+  --glass-tab-bg: rgba(255, 255, 255, 0.22);
+  --glass-card-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.5);
+
+  --text-main: #2C2C2C;
+  --text-sub: #5E6472;
+  --text-muted: #8C93A3;
+
+  min-height: 100vh;
+  background-color: #EEF0FA;
+  /* 蓝紫粉白柔和渐变 + 6% 透明度“白山黑水”山形水波纹底纹 */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 750 1100' fill='none'%3E%3Cg stroke='%231B3A6B' stroke-opacity='0.065' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-20 420 L145 225 L235 320 L375 155 L515 320 L605 225 L770 420'/%3E%3Cpath d='M-20 475 Q175 425 375 475 T770 475'/%3E%3Cpath d='M-20 518 Q175 468 375 518 T770 518'/%3E%3Cpath d='M-20 561 Q175 511 375 561 T770 561'/%3E%3Cpath d='M-20 960 Q180 915 375 960 T770 960'/%3E%3Cpath d='M-20 1002 Q180 957 375 1002 T770 1002'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(168deg, #DCE8FA 0%, #E7DFF8 44%, #F7E6F3 78%, #FDF7FB 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-size: 100% auto, 100% 100%;
+  background-position: center top, center top;
+  background-attachment: fixed, fixed;
+
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+view, text, scroll-view, input, textarea, button {
+  box-sizing: border-box;
+}
+
+/* 通用玻璃卡片（圆角 18px = 36rpx，留白充足，柔和通透） */
+.card {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(255, 255, 255, 0.72);
+  border-radius: 36rpx;
+  padding: 30rpx;
+  box-shadow: 0 12rpx 32rpx rgba(27, 58, 107, 0.065);
+  margin-bottom: 26rpx;
+}
+
+/* 通用半透明毛玻璃容器（用于分段切换器、工具栏等） */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8rpx 24rpx rgba(27, 58, 107, 0.07);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--neu-blue);
+  display: flex;
+  align-items: center;
+}
+
+.section-title::before {
+  content: "";
+  width: 8rpx;
+  height: 30rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, #2A5298, #1B3A6B);
+  margin-right: 14rpx;
+}
+
+.section-sub {
+  font-size: 23rpx;
+  color: var(--text-muted);
+}
+
+/* 任务五态语义胶囊（克制柔和，呼应蓝紫粉白，拒绝荧光） */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.status-pending {
+  background: rgba(224, 82, 151, 0.12);
+  color: #C2367B;
+}
+
+.status-doing {
+  background: rgba(27, 58, 107, 0.11);
+  color: #1B3A6B;
+}
+
+.status-delivered {
+  background: rgba(124, 92, 191, 0.13);
+  color: #6443A8;
+}
+
+.status-done {
+  background: rgba(42, 82, 152, 0.10);
+  color: #2A5298;
+}
+
+.status-cancelled {
+  background: rgba(100, 116, 139, 0.12);
+  color: #64748B;
+}
+
+/* 覆盖微信 style:v2 默认 button:not([size='mini']) { width: 184px } 防止按钮文字被截断 */
+button:not([size='mini']) {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* 东大蓝锚定全圆角按钮体系（含按下微缩放动效） */
+.btn-primary {
+  background: linear-gradient(135deg, #2A5298 0%, #1B3A6B 100%);
+  color: #FFFFFF;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  height: 86rpx;
+  line-height: 86rpx;
+  text-align: center;
+  border: none;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 24rpx rgba(27, 58, 107, 0.28);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-primary:active,
+.btn-accent:active,
+.btn-outline:active,
+.btn-danger-soft:active,
+.btn-ghost:active {
+  transform: scale(0.96);
+}
+
+.btn-primary::after,
+.btn-accent::after,
+.btn-outline::after,
+.btn-danger-soft::after,
+.btn-ghost::after {
+  border: none;
+}
+
+/* 强主行动钮同样锚定东大蓝，辅以柔和紫蓝层次确保高对比度 */
+.btn-accent {
+  background: linear-gradient(135deg, #2A5298 0%, #1B3A6B 100%);
+  color: #FFFFFF;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  height: 86rpx;
+  line-height: 86rpx;
+  text-align: center;
+  border: none;
+  padding: 0 38rpx;
+  box-shadow: 0 12rpx 24rpx rgba(27, 58, 107, 0.28);
+  transition: transform 0.15s ease;
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.65);
+  color: #1B3A6B;
+  border: 2rpx solid #1B3A6B;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  height: 82rpx;
+  line-height: 78rpx;
+  text-align: center;
+  padding: 0 32rpx;
+  transition: transform 0.15s ease;
+}
+
+.btn-danger-soft {
+  background: rgba(224, 82, 151, 0.12);
+  color: #BE2E73;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  height: 82rpx;
+  line-height: 82rpx;
+  text-align: center;
+  padding: 0 32rpx;
+  transition: transform 0.15s ease;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.55);
+  color: #475569;
+  border: 1rpx solid rgba(27, 58, 107, 0.14);
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  height: 82rpx;
+  line-height: 80rpx;
+  text-align: center;
+  padding: 0 32rpx;
+  transition: transform 0.15s ease;
+}
+
+.btn-disabled {
+  background: rgba(148, 163, 184, 0.28) !important;
+  color: #64748B !important;
+  box-shadow: none !important;
+}
+
+/* 通用辅助类 */
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 为自定义毛玻璃悬浮底部 TabBar 预留充足留白 */
+.tabbar-spacer {
+  height: calc(156rpx + env(safe-area-inset-bottom));
+}
+
+.safe-bottom {
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.notice-banner {
+  background: rgba(27, 58, 107, 0.06);
+  border: 1rpx solid rgba(27, 58, 107, 0.14);
+  border-radius: 20rpx;
+  padding: 18rpx 22rpx;
+  font-size: 24rpx;
+  color: #1B3A6B;
+  line-height: 1.55;
+}

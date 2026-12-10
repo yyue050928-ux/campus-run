@@ -1,0 +1,54 @@
+<view class="my-tasks-page">
+  <!-- 顶部主切换栏：我发布的 / 我接的 -->
+  <view class="main-tabs">
+    <view class="main-tab {{activeTab === 'published' ? 'main-tab-active' : ''}}" data-tab="published" bindtap="onSwitchMainTab">
+      📤 我发布的
+    </view>
+    <view class="main-tab {{activeTab === 'accepted' ? 'main-tab-active' : ''}}" data-tab="accepted" bindtap="onSwitchMainTab">
+      🛵 我接的单
+    </view>
+  </view>
+
+  <!-- 二级状态筛选 -->
+  <scroll-view class="status-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view class="status-list">
+      <view
+        wx:for="{{statusTabs}}"
+        wx:key="key"
+        class="status-chip {{statusFilter === item.key ? 'status-chip-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onSelectStatus"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 任务列表 -->
+  <view class="tasks-wrap">
+    <view wx:if="{{loading}}" class="loading-tip">正在加载任务记录...</view>
+
+    <empty-state
+      wx:elif="{{tasks.length === 0}}"
+      icon="{{activeTab === 'published' ? '📝' : '🏃'}}"
+      title="{{activeTab === 'published' ? '暂无发布记录' : '暂无接单记录'}}"
+      desc="{{activeTab === 'published' ? '需要代取快递或代买饭？马上去发一单吧' : '去校园任务池逛逛，顺路帮同学还能赚点零花钱'}}"
+      btnText="{{activeTab === 'published' ? '去发布任务' : '去任务池接单'}}"
+      bind:action="onEmptyAction"
+    />
+
+    <block wx:else>
+      <view wx:for="{{tasks}}" wx:key="_id" class="task-row-wrap">
+        <task-card
+          task="{{item}}"
+          currentOpenid="{{currentOpenid}}"
+          showAction="{{false}}"
+          bind:tapcard="onTapCard"
+        />
+        <!-- 已完成且未评价的快捷评价条 -->
+        <view wx:if="{{item.status === 'done' && !item.my_evaluated}}" class="quick-eval-bar" data-id="{{item._id}}" bindtap="onGoEvaluate">
+          <text>✨ 任务已完成，给对方打个星级好评吧</text>
+          <text class="quick-eval-btn">去评价 ›</text>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

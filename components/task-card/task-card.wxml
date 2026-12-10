@@ -1,0 +1,67 @@
+<view class="task-card" bindtap="onTapCard" hover-class="task-card-hover">
+  <!-- 顺路推荐合单提示条（当与当前用户进行中订单同起点或同终点时亮起） -->
+  <view wx:if="{{task.is_on_the_way}}" class="on-the-way-bar">
+    <image class="otw-icon" src="/assets/icons/spark.png" mode="aspectFit" />
+    <text class="otw-text">与你当前订单顺路 · 推荐合单省时增收</text>
+  </view>
+
+  <!-- 顶部栏：2px线性类型标签 + 状态 + 急单 + 悬赏金额 -->
+  <view class="card-top">
+    <view class="badges-row">
+      <view class="type-tag" style="background: {{typeMeta.bg}}; color: {{typeMeta.color}};">
+        <image class="type-icon-img" src="{{typeMeta.iconPath}}" mode="aspectFit" />
+        <text>{{typeMeta.label}}</text>
+      </view>
+      <view class="status-pill {{statusMeta.className}}">{{statusMeta.label}}</view>
+      <view wx:if="{{isUrgent}}" class="urgent-tag">急</view>
+    </view>
+    <view class="reward-box">
+      <text class="reward-symbol">¥</text>
+      <text class="reward-num">{{rewardText}}</text>
+    </view>
+  </view>
+
+  <!-- 标题与描述 -->
+  <view class="card-title ellipsis-2">{{task.title}}</view>
+  <view wx:if="{{task.desc}}" class="card-desc ellipsis">{{task.desc}}</view>
+
+  <!-- 核心特色：取 -> 送 可视化路线盒 -->
+  <view class="route-box">
+    <view class="route-row">
+      <view class="dot dot-pick">取</view>
+      <text class="route-text ellipsis">{{task.pickup_addr}}</text>
+    </view>
+    <view class="route-line"></view>
+    <view class="route-row">
+      <view class="dot dot-send">送</view>
+      <text class="route-text ellipsis">{{task.delivery_addr}}</text>
+    </view>
+  </view>
+
+  <!-- 底部栏：发单人信息 + 东大已认证徽章 + 倒计时 + 东大蓝按钮 -->
+  <view class="card-bottom">
+    <view class="publisher-row flex-1">
+      <image class="pub-avatar" src="{{task.publisher_info.avatar}}" mode="aspectFill" />
+      <view class="pub-meta">
+        <view class="pub-name-row">
+          <text class="pub-name ellipsis">{{task.publisher_info.nickname}}</text>
+          <view wx:if="{{task.publisher_info.is_verified}}" class="verified-chip">
+            <image class="verified-ic" src="/assets/icons/verify.png" mode="aspectFit" />
+            <text>东大认证</text>
+          </view>
+          <text class="pub-rating">★ {{task.publisher_info.rating_avg || '5.0'}}</text>
+        </view>
+        <view class="pub-time">
+          <text>{{publishAgo}}</text>
+          <text wx:if="{{countdownText}}" class="countdown {{isUrgent ? 'countdown-urgent' : ''}}"> · {{countdownText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{showAction}}" class="card-action">
+      <view wx:if="{{canAccept}}" class="grab-btn" catchtap="onTapAccept">立即接单</view>
+      <view wx:elif="{{isMine && task.status === 'pending'}}" class="mine-btn">我的发布</view>
+      <view wx:else class="detail-btn">查看详情</view>
+    </view>
+  </view>
+</view>

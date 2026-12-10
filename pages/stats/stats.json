@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "校园跑腿热点榜",
+  "navigationBarBackgroundColor": "#DCE8FA",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true,
+  "usingComponents": {}
+}
